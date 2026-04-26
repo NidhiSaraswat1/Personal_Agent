@@ -1,0 +1,210 @@
+{
+  "name": "Email Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "nidhisaraswat2300@gmail.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -528,
+        -240
+      ],
+      "id": "b6a496a6-6f41-4043-924e-62e5120cfcaf",
+      "name": "Send Gmail",
+      "webhookId": "aae8bf25-aca7-4eda-a1fd-1bf88ede46dc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "l2WQYOqjZqLTIZN2",
+          "name": "Gmail account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        -272
+      ],
+      "id": "5dc85ce8-52d9-4187-bed3-7b1a8db249ae",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "BDa9sdsC5cWktc5T",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -688,
+        -464
+      ],
+      "id": "ee6e057e-7381-4fb5-91ff-a94937e10f27",
+      "name": "Email Agent",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 10,
+        "filters": {
+          "receivedAfter": "2025-01-01T00:00:00",
+          "receivedBefore": "2025-01-03T00:00:00"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        -288
+      ],
+      "id": "c40541b8-8583-4801-9251-7a830bbd664f",
+      "name": "Get Gmail",
+      "webhookId": "57bb4f7b-94aa-4458-bd19-7ffbeb83d48e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "l2WQYOqjZqLTIZN2",
+          "name": "Gmail account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chatInput"
+            },
+            {
+              "name": "sessionId"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1040,
+        -368
+      ],
+      "id": "98abab77-ed65-4551-9b8b-d0685691e4dc",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -640,
+        -208
+      ],
+      "id": "9ea14e19-744c-420c-b7c8-323b508bff87",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -912,
+        -512
+      ],
+      "id": "4c3711e8-2717-47d8-b009-3e0db8d89b9b",
+      "name": "When chat message received",
+      "webhookId": "4a52dd7e-eabf-40c6-abef-ea60470b5d1b"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "94153a54-7562-4684-b28e-52ffea7d0b77",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4eb4954d8c85a8a274e66ddf7db12e14891426a6716025edf035ce117c6739e7"
+  },
+  "id": "bYzqnFlXqC9s6LPu",
+  "tags": []
+}
